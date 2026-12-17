@@ -142,7 +142,18 @@ function isWord(b) { // \w without the u flag
   let i = 0;
   while (i < n) {
     const b = buf[i];
-    if (b < 48 || b > 57 || (i > 0 && isWord(buf[i - 1]))) { i++; continue; }
+    if (b < 48 || b > 57) { i++; continue; }
+    if (i > 0) {
+      const p = buf[i - 1];
+      if ((p >= 48 && p <= 57) || (p >= 65 && p <= 90) ||
+          (p >= 97 && p <= 122) || p === 95) {
+        // No boundary inside a word: skip to the end of this digit run,
+        // since no digit inside it can start a card either.
+        i++;
+        while (i < n && buf[i] >= 48 && buf[i] <= 57) i++;
+        continue;
+      }
+    }
     // Try to parse four groups of four digits starting at i.
     let j = i;
     let ok = true;
